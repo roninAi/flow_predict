@@ -8,16 +8,21 @@ out/
 # production
 dist/
 build/
+coverage/
 
 # local env files
 .env
 .env*.local
+.env.development.local
+.env.test.local
+.env.production.local
 
 # logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+*.log
 
 # TypeScript
 *.tsbuildinfo
@@ -27,3 +32,18 @@ pnpm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+.vs/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# package manager caches
+.npm/
+.yarn/
+.pnpm-store/
+
+# temporary files
+tmp/
+temp/
