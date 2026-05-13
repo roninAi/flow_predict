@@ -34,6 +34,7 @@
         linear-gradient(180deg, rgba(8, 55, 74, 0.85) 0%, rgba(5, 21, 33, 0.98) 58%, #03121d 100%);
       font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
       overflow: hidden;
+      overflow-x: hidden;
     }
 
     body::before {
@@ -60,6 +61,8 @@
       gap: 14px;
       height: 100vh;
       padding: 16px;
+      width: 100%;
+      max-width: 100vw;
     }
 
     header {
@@ -220,6 +223,20 @@
       overflow: auto;
     }
 
+    .uasn-panel {
+      flex: 0 1 360px;
+      display: flex;
+      flex-direction: column;
+      max-height: clamp(270px, 38vh, 390px);
+    }
+
+    .uasn-panel .stations {
+      flex: 1;
+      min-height: 0;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(51, 214, 229, 0.55) rgba(255, 255, 255, 0.06);
+    }
+
     .station {
       display: grid;
       grid-template-columns: 34px 1fr auto;
@@ -227,6 +244,26 @@
       gap: 10px;
       padding: 10px 0;
       border-bottom: 1px solid rgba(163, 206, 222, 0.1);
+    }
+
+    .station.clickable {
+      cursor: pointer;
+      border-radius: 8px;
+      padding-left: 6px;
+      padding-right: 6px;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
+    }
+
+    .station.clickable:hover,
+    .station.active {
+      background: rgba(51, 214, 229, 0.1);
+      border-color: rgba(51, 214, 229, 0.28);
+      transform: translateX(2px);
+    }
+
+    .station.back {
+      grid-template-columns: 34px 1fr;
+      color: var(--cyan);
     }
 
     .station:last-child {
@@ -272,9 +309,23 @@
       background: rgba(255, 209, 102, 0.08);
     }
 
+    .badge.offline {
+      color: var(--coral);
+      border-color: rgba(255, 141, 114, 0.38);
+      background: rgba(255, 141, 114, 0.1);
+    }
+
+    .badge.low {
+      color: var(--amber);
+      border-color: rgba(255, 209, 102, 0.36);
+      background: rgba(255, 209, 102, 0.08);
+    }
+
     .map-panel {
       position: relative;
       min-height: 0;
+      min-width: 0;
+      overflow: hidden;
       isolation: isolate;
     }
 
@@ -306,6 +357,7 @@
       top: 16px;
       z-index: 2;
       display: flex;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
       pointer-events: none;
@@ -324,6 +376,9 @@
       font-size: 12px;
       color: var(--muted);
       min-width: 210px;
+      max-width: min(360px, 42%);
+      min-height: 66px;
+      box-sizing: border-box;
     }
 
     .coordinate strong {
@@ -339,6 +394,8 @@
       align-items: center;
       padding: 8px;
       pointer-events: auto;
+      min-height: 66px;
+      box-sizing: border-box;
     }
 
     .layer-btn {
@@ -359,28 +416,47 @@
     }
 
     .legend {
-      position: absolute;
-      left: 16px;
-      bottom: 16px;
-      z-index: 2;
-      width: 246px;
-      padding: 12px;
+      position: static;
+      width: 220px;
+      padding: 8px 10px;
       pointer-events: none;
+      opacity: 0.78;
+      flex: 0 0 auto;
+      min-height: 66px;
+      box-sizing: border-box;
+    }
+
+    .legend .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
     }
 
     .legend-row {
-      display: flex;
-      justify-content: space-between;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
       color: var(--muted);
       font-size: 11px;
-      margin-top: 8px;
+      margin-top: 7px;
+      text-align: center;
+    }
+
+    .legend-row span {
+      border: 1px solid rgba(163, 206, 222, 0.14);
+      border-radius: 6px;
+      padding: 3px 0;
+      background: rgba(255, 255, 255, 0.035);
     }
 
     .scale {
-      height: 9px;
+      height: 7px;
       border-radius: 99px;
       background: linear-gradient(90deg, #2257a6, #22b6d2, #78d57f, #ffd166, #ff7f6e);
-      margin-top: 10px;
+      margin-top: 8px;
+      box-shadow: 0 0 18px rgba(51, 214, 229, 0.18);
     }
 
     .scale.temp {
@@ -389,6 +465,30 @@
 
     .scale.risk {
       background: linear-gradient(90deg, #2f85d6, #72d6a0, #f7c96c, #ff8d72);
+    }
+
+    .group-legend {
+      display: none;
+    }
+
+    .group-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 7px;
+      border: 1px solid rgba(163, 206, 222, 0.16);
+      border-radius: 999px;
+      color: var(--muted);
+      font-size: 10px;
+      background: rgba(5, 24, 37, 0.42);
+    }
+
+    .group-chip i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--chip-color);
+      box-shadow: 0 0 10px var(--chip-color);
     }
 
     .model-card {
@@ -573,15 +673,24 @@
     }
 
     .icon-button {
-      width: 46px;
-      height: 46px;
-      border: 1px solid rgba(55, 208, 211, 0.32);
-      border-radius: 8px;
-      background: rgba(55, 208, 211, 0.12);
+      width: 50px;
+      height: 50px;
+      border: 1px solid rgba(55, 208, 211, 0.42);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.36), transparent 18px),
+        linear-gradient(145deg, rgba(51, 214, 229, 0.28), rgba(114, 214, 160, 0.14));
       color: var(--text);
       cursor: pointer;
       display: grid;
       place-items: center;
+      box-shadow: 0 0 18px rgba(51, 214, 229, 0.28), inset 0 -6px 14px rgba(5, 24, 37, 0.28);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .icon-button:hover {
+      transform: translateY(-1px) scale(1.04);
+      box-shadow: 0 0 24px rgba(51, 214, 229, 0.42), inset 0 -6px 14px rgba(5, 24, 37, 0.22);
     }
 
     .icon-button svg {
@@ -593,6 +702,49 @@
     .timeline {
       min-width: 0;
       flex: 1;
+      position: relative;
+      overflow: hidden;
+      border-radius: 8px;
+      padding: 4px 6px;
+      margin: -4px -6px;
+      background:
+        radial-gradient(circle at var(--p1, 18%) 62%, rgba(51, 214, 229, 0.22), transparent 4px),
+        radial-gradient(circle at var(--p2, 44%) 34%, rgba(247, 201, 108, 0.18), transparent 3px),
+        radial-gradient(circle at var(--p3, 72%) 72%, rgba(114, 214, 160, 0.18), transparent 5px);
+      transition: background-position 0.16s ease;
+    }
+
+    .timeline::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(110deg, transparent 0 22%, rgba(51, 214, 229, 0.28) 48%, transparent 74% 100%);
+      transform: translateX(-120%);
+      opacity: 0;
+    }
+
+    .timeline.stepping::after {
+      animation: step-scan 0.34s ease-out;
+    }
+
+    .timeline.stepping strong {
+      color: #edfaff;
+      text-shadow: 0 0 18px rgba(51, 214, 229, 0.9);
+    }
+
+    @keyframes step-scan {
+      0% {
+        opacity: 0;
+        transform: translateX(-120%);
+      }
+      18% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translateX(120%);
+      }
     }
 
     .timeline-label {
@@ -693,10 +845,16 @@
     }
 
     @media (max-width: 760px) {
+      body {
+        overflow-x: hidden;
+      }
+
       .app {
         padding: 10px;
         grid-template-columns: 1fr;
         grid-template-rows: auto 420px auto auto;
+        max-width: 100vw;
+        overflow-x: hidden;
       }
 
       header,
@@ -709,6 +867,12 @@
         flex-direction: column;
         gap: 12px;
         padding: 14px;
+        overflow: hidden;
+      }
+
+      .header-actions {
+        max-width: 100%;
+        overflow-x: auto;
       }
 
       h1 {
@@ -731,10 +895,22 @@
 
       .map-topbar {
         flex-direction: column;
+        left: 10px;
+        right: 10px;
+        gap: 8px;
+      }
+
+      .coordinate,
+      .legend,
+      .layers {
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        min-height: 58px;
       }
 
       .legend {
-        width: calc(100% - 32px);
+        width: 100%;
       }
     }
   </style>
@@ -786,35 +962,60 @@
         </div>
       </div>
 
-      <div class="panel" style="flex:1;">
+      <div class="panel uasn-panel">
         <div class="panel-head">
-          <h2 class="panel-title">观测站状态</h2>
-          <span class="panel-note">7 个站点</span>
+          <h2 class="panel-title">UASNs 部署状态</h2>
+          <span class="panel-note">10 组 · 100 个节点</span>
         </div>
         <div class="stations">
           <div class="station">
-            <div class="station-icon">B1</div>
-            <div><b>秦皇岛外海浮标 A01</b><span>ADCP · 42m · 延迟 18s</span></div>
+            <div class="station-icon">G1</div>
+            <div><b>UASN-G1 北部近岸组</b><span>10 节点 · 第 1 行流速监测</span></div>
             <span class="badge">在线</span>
           </div>
           <div class="station">
-            <div class="station-icon">R2</div>
-            <div><b>山海关雷达岸站 HFR-2</b><span>径向流 · 覆盖 58km</span></div>
+            <div class="station-icon">G2</div>
+            <div><b>UASN-G2 港湾前缘组</b><span>10 节点 · 第 2 行流速监测</span></div>
             <span class="badge">在线</span>
           </div>
           <div class="station">
             <div class="station-icon">G3</div>
-            <div><b>渤海滑翔机 GL-07</b><span>剖面回传 · 15 分钟</span></div>
-            <span class="badge warn">校准</span>
-          </div>
-          <div class="station">
-            <div class="station-icon">S4</div>
-            <div><b>卫星反演 SST</b><span>云量 18% · 1km 网格</span></div>
+            <div><b>UASN-G3 港外强流组</b><span>10 节点 · 第 3 行流速监测</span></div>
             <span class="badge">在线</span>
           </div>
           <div class="station">
-            <div class="station-icon">T5</div>
-            <div><b>秦皇岛港潮位站 M05</b><span>余水位 +0.11m</span></div>
+            <div class="station-icon">G4</div>
+            <div><b>UASN-G4 西侧扩展组</b><span>10 节点 · 第 4 行流速监测</span></div>
+            <span class="badge">在线</span>
+          </div>
+          <div class="station">
+            <div class="station-icon">G5</div>
+            <div><b>UASN-G5 中部回流组</b><span>10 节点 · 第 5 行流速监测</span></div>
+            <span class="badge">在线</span>
+          </div>
+          <div class="station">
+            <div class="station-icon">G6</div>
+            <div><b>UASN-G6 东侧边界组</b><span>10 节点 · 第 6 行流速监测</span></div>
+            <span class="badge">在线</span>
+          </div>
+          <div class="station">
+            <div class="station-icon">G7</div>
+            <div><b>UASN-G7 南部强剪切组</b><span>10 节点 · 第 7 行流速监测</span></div>
+            <span class="badge warn">校准</span>
+          </div>
+          <div class="station">
+            <div class="station-icon">G8</div>
+            <div><b>UASN-G8 外海补盲组</b><span>10 节点 · 第 8 行流速监测</span></div>
+            <span class="badge">在线</span>
+          </div>
+          <div class="station">
+            <div class="station-icon">G9</div>
+            <div><b>UASN-G9 南缘巡测组</b><span>10 节点 · 第 9 行流速监测</span></div>
+            <span class="badge">在线</span>
+          </div>
+          <div class="station">
+            <div class="station-icon">G10</div>
+            <div><b>UASN-G10 深水边界组</b><span>10 节点 · 第 10 行流速监测</span></div>
             <span class="badge">在线</span>
           </div>
         </div>
@@ -824,21 +1025,22 @@
     <section class="panel map-panel" aria-label="海洋流场地图">
       <canvas id="flowCanvas"></canvas>
       <div class="map-overlay"></div>
+      <div class="group-legend glass" id="groupLegend"></div>
       <div class="map-topbar">
         <div class="coordinate glass">
-          <strong id="areaName">秦皇岛渤海观测网</strong>
-          显示映射秦皇岛渤海 · 流场基准 10×10×100 u/v 数据集
+          <strong id="areaName">秦皇岛渤海 UASNs 流场监测网</strong>
+          UASNs 多组节点覆盖可见海域
+        </div>
+        <div class="legend glass">
+          <div class="panel-title" id="legendTitle">流速色标 m/s</div>
+          <div class="scale" id="legendScale"></div>
+          <div class="legend-row" id="legendRange"><span>0.1</span><span>0.5</span><span>0.9</span><span>1.3+</span></div>
         </div>
         <div class="layers glass">
           <button class="layer-btn active" data-layer="speed">流速</button>
           <button class="layer-btn" data-layer="temp">温度</button>
           <button class="layer-btn" data-layer="risk">异常</button>
         </div>
-      </div>
-      <div class="legend glass">
-        <div class="panel-title" id="legendTitle">流速色标 m/s</div>
-        <div class="scale" id="legendScale"></div>
-        <div class="legend-row" id="legendRange"><span>0.1</span><span>0.5</span><span>0.9</span><span>1.3+</span></div>
       </div>
     </section>
 
@@ -870,21 +1072,21 @@
 
       <div class="panel" style="flex:1;">
         <div class="panel-head">
-          <h2 class="panel-title">预警研判</h2>
-          <span class="panel-note">自动识别</span>
+          <h2 class="panel-title">预测流场预警</h2>
+          <span class="panel-note">自动报警</span>
         </div>
         <div class="alerts">
           <div class="alert danger">
-            <b>渤海强流带北抬</b>
-            <span>未来 18 小时主轴向秦皇岛近岸北抬约 9km，局部最大流速预计达 1.18m/s。</span>
+            <b>预测强流自动报警</b>
+            <span>预测流场显示 G2-G4 覆盖带未来 18 小时局部最大流速将达 1.18m/s，岸基中心触发强流阈值。</span>
           </div>
           <div class="alert">
-            <b>港外回流增强</b>
-            <span>落潮后 3 小时秦皇岛港外侧出现逆向回流，建议关注漂浮物输运路径。</span>
+            <b>回流结构自动报警</b>
+            <span>G5-G7 对应节点行出现逆向回流趋势，岸基中心建议关注漂浮物输运路径。</span>
           </div>
           <div class="alert">
-            <b>观测空洞提醒</b>
-            <span>GL-07 剖面站校准期间，底层流速不确定性上升 5%，条件扩散结果已纳入修正。</span>
+            <b>节点覆盖质量提醒</b>
+            <span>G7 局部校准期间，邻近格点流速不确定性上升 5%，预测报警已纳入覆盖权重修正。</span>
           </div>
         </div>
       </div>
@@ -927,10 +1129,13 @@
     const ctx = canvas.getContext("2d");
     const range = document.getElementById("hourRange");
     const hourLabel = document.getElementById("hourLabel");
+    const timeline = document.querySelector(".timeline");
     const play = document.getElementById("play");
     const playIcon = document.getElementById("playIcon");
+    const groupLegend = document.getElementById("groupLegend");
     const forecastItems = Array.from(document.querySelectorAll(".forecast-item"));
     const layerButtons = Array.from(document.querySelectorAll(".layer-btn"));
+    const stationsEl = document.querySelector(".stations");
     const speedEl = document.getElementById("speed");
     const directionEl = document.getElementById("direction");
     const tempEl = document.getElementById("temp");
@@ -955,9 +1160,14 @@
     let layer = "speed";
     let schemeIndex = 0;
     let hour = 12;
+    let lastRenderedHour = null;
     let playing = false;
+    let selectedUasnGroup = null;
+    let selectedUasnNode = null;
+    let selectedUasnAt = 0;
     const currentData = window.OCEAN_CURRENT_DATA;
     const frameCount = currentData?.time?.length || 1;
+    const uasnColors = ["#33d6e5", "#f7c96c", "#72d6a0", "#8ee6ed", "#ff8d72", "#b6e87a", "#77a8ff", "#f2a7ff", "#70e0b2", "#ffd58a"];
 
     const schemes = [
       {
@@ -1149,6 +1359,144 @@
       return sampleCurrent(x, y, t, 0);
     }
 
+    function observedGridVectorAt(ix, iy, t, offsetHours = 0) {
+      if (!currentData) return { vx: 0, vy: 0 };
+      const frames = framePair(t, offsetHours);
+      return {
+        vx: sampleGridTime(currentData.u, ix, iy, frames),
+        vy: -sampleGridTime(currentData.v, ix, iy, frames)
+      };
+    }
+
+    function getUasnGroups() {
+      const nx = currentData?.lon?.length || 10;
+      const ny = currentData?.lat?.length || 10;
+      return Array.from({ length: ny }, (_, iy) => ({
+        label: `G${iy + 1}`,
+        color: uasnColors[iy % uasnColors.length],
+        nodes: Array.from({ length: nx }, (_, ix) => [ix, iy])
+      }));
+    }
+
+    function hash01(ix, iy, phase, salt = 0) {
+      const value = Math.sin((ix + 1) * 127.1 + (iy + 1) * 311.7 + (phase + 1) * 74.7 + salt * 19.3) * 43758.5453;
+      return value - Math.floor(value);
+    }
+
+    function getNodeBattery(ix, iy) {
+      const phase = Math.floor(hour / 6);
+      const initialBattery = 58 + hash01(ix, iy, 0, 4) * 42;
+      return Math.max(8, Math.round(initialBattery - phase * 3.2));
+    }
+
+    function getStatusPhase() {
+      return Math.floor(hour / 24);
+    }
+
+    function getNodeRank(ix, iy) {
+      let rank = 1;
+      const score = hash01(ix, iy, 0, 1) + hash01(ix, iy, 0, 2) * 0.25;
+      const nx = currentData?.lon?.length || 10;
+      for (let x = 0; x < nx; x++) {
+        const other = hash01(x, iy, 0, 1) + hash01(x, iy, 0, 2) * 0.25;
+        if (other > score) rank += 1;
+      }
+      return rank;
+    }
+
+    function getOfflineTarget(iy, phase) {
+      if ([1, 6].includes(iy)) return 0;
+      if (phase === 0) return 0;
+      const groupSeed = hash01(iy, iy * 2, 0, 8);
+      const lateStress = phase >= 3 && groupSeed > 0.78;
+      if (lateStress) return 3;
+      if (phase >= 2 && groupSeed > 0.34) return 1;
+      if (phase === 1 && groupSeed > 0.72) return 1;
+      return 0;
+    }
+
+    function getNodeStatus(ix, iy) {
+      const phase = getStatusPhase();
+      const baseRisk = hash01(ix, iy, 0, 1);
+      const drift = hash01(ix, iy, 0, 2);
+      const rank = getNodeRank(ix, iy);
+      const offlineLimit = getOfflineTarget(iy, phase);
+      const battery = getNodeBattery(ix, iy);
+      const risk = baseRisk + phase * 0.13 + (drift > 0.82 ? 0.04 : 0);
+      if (rank <= offlineLimit && risk > 0.56) return { text: "失联", className: "offline", color: "#ff8d72" };
+      if (battery < 30) return { text: "低电量", className: "low", color: "#f7c96c" };
+      if (risk > 0.78) return { text: "延迟", className: "warn", color: "#f7c96c" };
+      if (risk > 0.72) return { text: "校准", className: "warn", color: "#f7c96c" };
+      return { text: "在线", className: "", color: "#72d6a0" };
+    }
+
+    function getGroupStatus(group) {
+      const statuses = group.nodes.map(([ix, iy]) => getNodeStatus(ix, iy));
+      const offline = statuses.filter((item) => item.text === "失联").length;
+      const low = statuses.filter((item) => item.text === "低电量").length;
+      const warn = statuses.filter((item) => item.className === "warn").length;
+      if (offline) return { text: `${offline} 失联`, className: "offline" };
+      if (low) return { text: `${low} 低电量`, className: "low" };
+      if (warn) return { text: `${warn} 注意`, className: "warn" };
+      return { text: "全在线", className: "" };
+    }
+
+    function renderUasnPanel() {
+      const groups = getUasnGroups();
+      if (selectedUasnGroup === null) {
+        stationsEl.innerHTML = groups.map((group, index) => `
+          <div class="station clickable ${selectedUasnGroup === index ? "active" : ""}" data-group="${index}">
+            <div class="station-icon">${group.label}</div>
+            <div><b>UASN-${group.label} 节点组</b><span>${group.nodes.length} 节点 · 第 ${index + 1} 行流速监测</span></div>
+            <span class="badge ${getGroupStatus(group).className}">${getGroupStatus(group).text}</span>
+          </div>
+        `).join("");
+        stationsEl.querySelectorAll("[data-group]").forEach((item) => {
+          item.addEventListener("click", () => {
+            selectedUasnGroup = Number(item.dataset.group);
+            selectedUasnNode = null;
+            renderUasnPanel();
+          });
+        });
+        return;
+      }
+
+      const group = groups[selectedUasnGroup];
+      stationsEl.innerHTML = `
+        <div class="station clickable back" data-back="true">
+          <div class="station-icon">←</div>
+          <div><b>返回 UASNs 部署组</b><span>当前：UASN-${group.label}</span></div>
+        </div>
+        ${group.nodes.map(([ix, iy], nodeIndex) => `
+          <div class="station clickable ${selectedUasnNode === nodeIndex ? "active" : ""}" data-node="${nodeIndex}">
+            <div class="station-icon">N${String(nodeIndex + 1).padStart(2, "0")}</div>
+            <div><b>${group.label}-N${String(nodeIndex + 1).padStart(2, "0")}</b><span>格点 ${ix + 1}×${iy + 1} · 电量 ${getNodeBattery(ix, iy)}%</span></div>
+            <span class="badge ${getNodeStatus(ix, iy).className}">${selectedUasnNode === nodeIndex ? "定位中" : getNodeStatus(ix, iy).text}</span>
+          </div>
+        `).join("")}
+      `;
+      stationsEl.querySelector("[data-back]").addEventListener("click", () => {
+        selectedUasnGroup = null;
+        selectedUasnNode = null;
+        renderUasnPanel();
+      });
+      stationsEl.querySelectorAll("[data-node]").forEach((item) => {
+        item.addEventListener("click", () => {
+          selectedUasnNode = Number(item.dataset.node);
+          selectedUasnAt = performance.now ? performance.now() : Date.now();
+          renderUasnPanel();
+        });
+      });
+    }
+
+    function renderGroupLegend() {
+      groupLegend.innerHTML = getUasnGroups().map((group) => `
+        <span class="group-chip" style="--chip-color:${group.color}">
+          <i></i>${group.label}
+        </span>
+      `).join("");
+    }
+
     function tempFieldAt(x, y, t) {
       const nx = x / width;
       const ny = y / height;
@@ -1168,7 +1516,7 @@
       return Math.min(1.45, 0.28 + harborRisk + returnFlowRisk + observationGap);
     }
 
-    function drawLand() {
+    function drawLand(t = 0) {
       ctx.save();
       const grad = ctx.createLinearGradient(0, 0, width, height * 0.36);
       grad.addColorStop(0, "#24483d");
@@ -1194,7 +1542,7 @@
       ctx.bezierCurveTo(width * 0.78, height * 0.37, width * 0.88, height * 0.27, width, height * 0.3);
       ctx.stroke();
 
-      drawMapLandmarks();
+      drawMapLandmarks(t);
       ctx.restore();
     }
 
@@ -1214,11 +1562,12 @@
       ctx.restore();
     }
 
-    function drawMapLandmarks() {
+    function drawMapLandmarks(t = 0) {
       const landmarks = [
         { x: 0.2, y: 0.32, label: "北戴河海滨", kind: "beach" },
         { x: 0.47, y: 0.31, label: "海港区", kind: "city" },
         { x: 0.56, y: 0.36, label: "秦皇岛港", kind: "port" },
+        { x: 0.66, y: 0.25, label: "岸基中心", kind: "center" },
         { x: 0.84, y: 0.29, label: "山海关", kind: "pass" },
         { x: 0.9, y: 0.33, label: "老龙头", kind: "pass" }
       ];
@@ -1227,6 +1576,24 @@
       ctx.beginPath();
       ctx.ellipse(width * 0.18, height * 0.41, 32, 9, -0.12, 0, Math.PI * 2);
       ctx.fill();
+
+      ctx.strokeStyle = "rgba(221, 237, 232, 0.16)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) {
+        const y = height * (0.16 + i * 0.035);
+        ctx.beginPath();
+        ctx.moveTo(width * 0.34, y);
+        ctx.lineTo(width * 0.78, y + height * 0.035);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(247, 201, 108, 0.18)";
+      for (let i = 0; i < 5; i++) {
+        const x = width * (0.34 + i * 0.08);
+        ctx.beginPath();
+        ctx.moveTo(x, height * 0.11);
+        ctx.lineTo(x - width * 0.04, height * 0.35);
+        ctx.stroke();
+      }
 
       for (const item of landmarks) {
         const x = item.x * width;
@@ -1243,10 +1610,33 @@
           ctx.fillStyle = "rgba(247, 201, 108, 0.45)";
           ctx.fillRect(x - 28, y - 10, 72, 12);
         } else if (item.kind === "city") {
-          ctx.fillStyle = "rgba(221, 237, 232, 0.22)";
-          for (let i = 0; i < 12; i++) {
-            ctx.fillRect(x - 42 + (i % 4) * 20, y - 26 + Math.floor(i / 4) * 13, 13, 8);
+          for (let i = 0; i < 24; i++) {
+            const bx = x - 78 + (i % 8) * 19;
+            const bh = 8 + ((i * 7) % 22);
+            const by = y - 4 - bh + Math.floor(i / 8) * 19;
+            ctx.fillStyle = i % 3 === 0 ? "rgba(247, 201, 108, 0.34)" : "rgba(221, 237, 232, 0.25)";
+            ctx.fillRect(bx, by, 12, bh);
+            ctx.fillStyle = "rgba(51, 214, 229, 0.18)";
+            ctx.fillRect(bx + 3, by + 4, 3, Math.max(3, bh - 8));
           }
+          ctx.fillStyle = "rgba(5, 24, 37, 0.3)";
+          ctx.fillRect(x - 92, y + 16, 168, 8);
+        } else if (item.kind === "center") {
+          const pulse = 8 + Math.sin(t * 0.006) * 4;
+          ctx.fillStyle = "rgba(5, 24, 37, 0.74)";
+          ctx.strokeStyle = "rgba(51, 214, 229, 0.62)";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(x - 38, y - 24, 76, 38, 6);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "rgba(51, 214, 229, 0.72)";
+          ctx.fillRect(x - 26, y - 13, 52, 5);
+          ctx.fillRect(x - 22, y - 3, 44, 5);
+          ctx.strokeStyle = "rgba(51, 214, 229, 0.42)";
+          ctx.beginPath();
+          ctx.arc(x, y - 5, 28 + pulse, 0, Math.PI * 2);
+          ctx.stroke();
         } else if (item.kind === "pass") {
           ctx.strokeStyle = "rgba(221, 237, 232, 0.35)";
           ctx.lineWidth = 2;
@@ -1346,19 +1736,30 @@
     function drawVelocityArrows(t) {
       if (layer !== "speed") return;
       ctx.save();
-      const gap = Math.max(68, Math.min(88, width / 9));
-      for (let y = height * 0.42; y < height * 0.9; y += gap) {
-        for (let x = width * 0.12; x < width * 0.94; x += gap) {
-          const observed = observedVectorAt(x, y, t);
+      const nx = currentData?.lon?.length || 10;
+      const ny = currentData?.lat?.length || 10;
+      const left = width * 0.11;
+      const right = width * 0.92;
+      const top = height * 0.45;
+      const bottom = height * 0.91;
+      const xStep = nx > 1 ? (right - left) / (nx - 1) : 0;
+      const yStep = ny > 1 ? (bottom - top) / (ny - 1) : 0;
+      const arrowScale = Math.max(13, Math.min(21, Math.min(xStep, yStep) * 0.42));
+
+      for (let iy = 0; iy < ny; iy++) {
+        const y = top + iy * yStep;
+        for (let ix = 0; ix < nx; ix++) {
+          const x = left + ix * xStep;
+          const observed = observedGridVectorAt(ix, iy, t, 0);
           const predicted = vectorAt(x + 10, y + 8, t + 320);
-          drawArrow(x - 8, y - 6, observed.vx, observed.vy, "#edfaff", 0.72, 18);
-          drawArrow(x + 10, y + 9, predicted.vx, predicted.vy, schemeIndex === 0 ? "#f7c96c" : "#33d6e5", 0.86, 22);
+          drawArrow(x - 6, y - 5, observed.vx, observed.vy, "#edfaff", 0.72, arrowScale);
+          drawArrow(x + 8, y + 7, predicted.vx, predicted.vy, schemeIndex === 0 ? "#f7c96c" : "#33d6e5", 0.86, arrowScale + 2);
         }
       }
-      drawArrow(width * 0.72, height * 0.84, 1, 0, "#edfaff", 0.78, 12);
-      drawLabel(width * 0.72 + 48, height * 0.84 + 4, "实测箭头", "left");
-      drawArrow(width * 0.72, height * 0.9, 1, 0, schemeIndex === 0 ? "#f7c96c" : "#33d6e5", 0.86, 12);
-      drawLabel(width * 0.72 + 48, height * 0.9 + 4, schemeIndex === 0 ? "LSTM预测" : "CDM预测", "left");
+      drawArrow(width * 0.72, height * 0.34, 1, 0, "#edfaff", 0.78, 12);
+      drawLabel(width * 0.72 + 48, height * 0.34 + 4, "实测箭头", "left");
+      drawArrow(width * 0.72, height * 0.39, 1, 0, schemeIndex === 0 ? "#f7c96c" : "#33d6e5", 0.86, 12);
+      drawLabel(width * 0.72 + 48, height * 0.39 + 4, schemeIndex === 0 ? "LSTM预测" : "CDM预测", "left");
       ctx.restore();
     }
 
@@ -1532,33 +1933,188 @@
     }
 
     function drawStations(t) {
-      const stations = [
-        [0.55, 0.48, "A01"], [0.84, 0.36, "HFR"], [0.64, 0.62, "GL7"],
-        [0.56, 0.38, "M05"], [0.3, 0.52, "SST"]
-      ];
+      const nx = currentData?.lon?.length || 10;
+      const ny = currentData?.lat?.length || 10;
+      const groups = getUasnGroups();
+      const left = width * 0.11;
+      const right = width * 0.92;
+      const top = height * 0.45;
+      const bottom = height * 0.91;
+      const xStep = nx > 1 ? (right - left) / (nx - 1) : 0;
+      const yStep = ny > 1 ? (bottom - top) / (ny - 1) : 0;
+      const gridPoint = (ix, iy) => [left + ix * xStep, top + iy * yStep];
+      const shoreCenter = [width * 0.66, height * 0.25];
+      const groupCenters = groups.map((group) => {
+        const points = group.nodes.map(([ix, iy]) => gridPoint(ix, iy));
+        return points.reduce((acc, point) => [acc[0] + point[0], acc[1] + point[1]], [0, 0]).map((value) => value / points.length);
+      });
       ctx.save();
-      for (const [px, py, label] of stations) {
-        const x = px * width;
-        const y = py * height;
-        const pulse = 6 + Math.sin(t * 0.04 + x) * 3;
-        ctx.strokeStyle = "rgba(51, 214, 229, 0.35)";
-        ctx.lineWidth = 1;
+
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = "rgba(142, 230, 237, 0.22)";
+      ctx.fillStyle = "#8ee6ed";
+      for (let i = 0; i < groupCenters.length - 1; i++) {
+        const [x1, y1] = groupCenters[i];
+        const [x2, y2] = groupCenters[i + 1];
+        const packet = (t * 0.0008 + i * 0.17) % 1;
+        const px = x1 * (1 - packet) + x2 * packet;
+        const py = y1 * (1 - packet) + y2 * packet;
+        ctx.globalAlpha = 0.44;
         ctx.beginPath();
-        ctx.arc(x, y, 16 + pulse, 0, Math.PI * 2);
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
         ctx.stroke();
-        ctx.fillStyle = "#edfaff";
+        ctx.globalAlpha = 0.95;
+        ctx.shadowColor = "#33d6e5";
+        ctx.shadowBlur = 16;
         ctx.beginPath();
-        ctx.arc(x, y, 4, 0, Math.PI * 2);
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "rgba(5, 24, 37, 0.78)";
-        ctx.strokeStyle = "rgba(142, 214, 229, 0.28)";
+      }
+      for (let i = 0; i < groups.length; i++) {
+        const [x2, y2] = gridPoint(0, i);
+        const cycle = (t * 0.00042 + i / groups.length) % 1;
+        const outbound = cycle < 0.52;
+        const packet = outbound ? cycle / 0.52 : 1 - (cycle - 0.52) / 0.48;
+        const px = shoreCenter[0] * (1 - packet) + x2 * packet;
+        const py = shoreCenter[1] * (1 - packet) + y2 * packet;
+        ctx.globalAlpha = outbound ? 0.26 : 0.16;
+        ctx.strokeStyle = groups[i].color;
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash(outbound ? [4, 7] : [2, 9]);
+        ctx.lineDashOffset = -t * 0.035;
         ctx.beginPath();
-        ctx.roundRect(x + 9, y - 15, 38, 22, 5);
+        ctx.moveTo(shoreCenter[0], shoreCenter[1]);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.globalAlpha = 0.9;
+        ctx.fillStyle = outbound ? "#f7c96c" : groups[i].color;
+        ctx.shadowColor = outbound ? "#f7c96c" : groups[i].color;
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(px, py, outbound ? 3.2 : 2.6, 0, Math.PI * 2);
+        ctx.fill();
+        if (packet > 0.88) {
+          ctx.globalAlpha = 0.36;
+          ctx.strokeStyle = groups[i].color;
+          ctx.beginPath();
+          ctx.arc(x2, y2, 9 + Math.sin(t * 0.018 + i) * 3, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+      ctx.shadowBlur = 0;
+      ctx.globalAlpha = 1;
+
+      for (let groupIndex = 0; groupIndex < groups.length; groupIndex++) {
+        const group = groups[groupIndex];
+        const points = group.nodes.map(([ix, iy]) => gridPoint(ix, iy));
+        const center = groupCenters[groupIndex];
+        const pulse = 7 + Math.sin(t * 0.006 + groupIndex) * 5;
+        const isSelectedGroup = selectedUasnGroup === groupIndex;
+        const firstPoint = points[0];
+
+        ctx.shadowBlur = 0;
+        ctx.globalAlpha = isSelectedGroup || layer === "speed" ? 0.86 : 0.34;
+        ctx.fillStyle = "rgba(5, 24, 37, 0.72)";
+        ctx.strokeStyle = group.color;
+        ctx.lineWidth = 1.2;
+        const labelX = Math.max(8, firstPoint[0] - 66);
+        ctx.beginPath();
+        ctx.roundRect(labelX, firstPoint[1] - 11, 36, 22, 6);
         ctx.fill();
         ctx.stroke();
-        ctx.fillStyle = "#9fc2cb";
+        ctx.fillStyle = group.color;
         ctx.font = "11px Microsoft YaHei, sans-serif";
-        ctx.fillText(label, x + 16, y);
+        ctx.fillText(group.label, labelX + 7, firstPoint[1] + 4);
+
+        ctx.strokeStyle = group.color;
+        ctx.globalAlpha = isSelectedGroup ? 0.32 : 0.16;
+        ctx.lineWidth = isSelectedGroup ? 2.1 : 1.4;
+        for (let i = 0; i < points.length; i++) {
+          const [x, y] = points[i];
+          const [nextX, nextY] = points[(i + 1) % points.length];
+          ctx.beginPath();
+          ctx.moveTo(center[0], center[1]);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+          if (i < points.length - 1) {
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(nextX, nextY);
+            ctx.stroke();
+          }
+        }
+
+        const scan = ((t * 0.00055 + groupIndex / groups.length) % 1);
+        ctx.globalAlpha = isSelectedGroup ? 0.72 : 0.44;
+        ctx.setLineDash([5, 8]);
+        ctx.lineDashOffset = -t * 0.04;
+        ctx.strokeStyle = group.color;
+        ctx.beginPath();
+        ctx.ellipse(center[0], center[1], xStep * (1.25 + scan * 0.85), yStep * (1.05 + scan * 0.72), 0.18, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        for (let i = 0; i < points.length; i++) {
+          const [x, y] = points[i];
+          const [ix, iy] = group.nodes[i];
+          const status = getNodeStatus(ix, iy);
+          const beat = 2.7 + Math.sin(t * 0.012 + i + groupIndex) * 1.4;
+          const isSelectedNode = isSelectedGroup && selectedUasnNode === i;
+          const nodeColor = status.className ? status.color : group.color;
+          ctx.shadowColor = nodeColor;
+          ctx.shadowBlur = isSelectedNode ? 28 : 14;
+          ctx.globalAlpha = status.text === "失联" ? 0.18 : isSelectedNode ? 0.55 : 0.28;
+          ctx.fillStyle = nodeColor;
+          ctx.beginPath();
+          ctx.arc(x, y, isSelectedNode ? pulse * 0.9 : pulse * 0.42, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = status.text === "失联" ? 0.75 : 0.95;
+          ctx.fillStyle = status.text === "失联" ? "#ff8d72" : "#edfaff";
+          ctx.beginPath();
+          ctx.arc(x, y, isSelectedNode ? 6.2 : Math.max(2.1, beat * 0.76), 0, Math.PI * 2);
+          ctx.fill();
+          if (status.text === "失联") {
+            ctx.strokeStyle = "#ff8d72";
+            ctx.lineWidth = 1.6;
+            ctx.globalAlpha = 0.92;
+            ctx.beginPath();
+            ctx.moveTo(x - 5, y - 5);
+            ctx.lineTo(x + 5, y + 5);
+            ctx.moveTo(x + 5, y - 5);
+            ctx.lineTo(x - 5, y + 5);
+            ctx.stroke();
+          } else if (status.text === "低电量") {
+            ctx.strokeStyle = "#f7c96c";
+            ctx.lineWidth = 1.5;
+            ctx.globalAlpha = 0.9;
+            ctx.beginPath();
+            ctx.arc(x, y, 8, 0, Math.PI * 1.35);
+            ctx.stroke();
+          }
+          if (isSelectedNode) {
+            const locatePulse = 18 + Math.sin(t * 0.02) * 7;
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            ctx.globalAlpha = 0.9;
+            ctx.beginPath();
+            ctx.arc(x, y, locatePulse, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.strokeStyle = group.color;
+            ctx.beginPath();
+            ctx.moveTo(x - locatePulse - 8, y);
+            ctx.lineTo(x - 8, y);
+            ctx.moveTo(x + 8, y);
+            ctx.lineTo(x + locatePulse + 8, y);
+            ctx.moveTo(x, y - locatePulse - 8);
+            ctx.lineTo(x, y - 8);
+            ctx.moveTo(x, y + 8);
+            ctx.lineTo(x, y + locatePulse + 8);
+            ctx.stroke();
+            drawLabel(x + 18, y - 22, `定位 ${group.label}-N${String(i + 1).padStart(2, "0")} · ${status.text} · ${getNodeBattery(ix, iy)}%`, "left");
+          }
+        }
       }
       ctx.restore();
     }
@@ -1566,7 +2122,7 @@
     function render(t) {
       ctx.clearRect(0, 0, width, height);
       drawHeat(t);
-      drawLand();
+      drawLand(t);
       drawSchemeOverlay(t);
       drawFlowStreamlines(t);
       drawTemperatureDynamics(t);
@@ -1605,6 +2161,15 @@
 
     function updatePanels() {
       hour = Number(range.value);
+      if (lastRenderedHour !== null && lastRenderedHour !== hour) {
+        timeline.classList.remove("stepping");
+        void timeline.offsetWidth;
+        timeline.classList.add("stepping");
+      }
+      lastRenderedHour = hour;
+      timeline.style.setProperty("--p1", `${12 + (hour * 7) % 76}%`);
+      timeline.style.setProperty("--p2", `${18 + (hour * 11) % 70}%`);
+      timeline.style.setProperty("--p3", `${22 + (hour * 17) % 64}%`);
       hourLabel.textContent = `T+${hour}h`;
       const stats = frameStats(performance.now ? performance.now() : 0);
       const temp = 15.8 + Math.cos(hour / 16) * 0.5;
@@ -1622,6 +2187,7 @@
         item.classList.toggle("active", index === 0);
       });
       updateScheme();
+      renderUasnPanel();
     }
 
     function tickClock() {
@@ -1646,8 +2212,8 @@
     play.addEventListener("click", () => {
       playing = !playing;
       playIcon.innerHTML = playing
-        ? '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>'
-        : '<path d="M8 5v14l11-7z"/>';
+        ? '<path d="M7 6h3.8v12H7zM13.2 6H17v12h-3.8z"/><circle cx="8.9" cy="4.6" r="1.2"/><circle cx="15.1" cy="4.6" r="1.2"/>'
+        : '<path d="M8 5.8v12.4l10.4-6.2z"/><circle cx="8.5" cy="4.4" r="1.2"/><circle cx="14.7" cy="4.4" r="1.2"/>';
     });
 
     setInterval(() => {
@@ -1655,7 +2221,7 @@
       const next = (Number(range.value) + 1) % 73;
       range.value = next > 72 ? 0 : next;
       updatePanels();
-    }, 650);
+    }, 40);
 
     setInterval(tickClock, 1000);
     window.addEventListener("resize", resize);
@@ -1674,6 +2240,8 @@
     resize();
     setLayer(layer);
     updatePanels();
+    renderUasnPanel();
+    renderGroupLegend();
     tickClock();
     requestAnimationFrame(render);
   </script>
